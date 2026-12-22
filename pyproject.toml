@@ -18,6 +18,20 @@ dev = [
 [tool.uv]
 package = false
 
+[tool.ruff.lint]
+extend-select = ["PTH", "NPY"]
+
+[tool.pytest]
+minversion = "9.0"
+strict = true
+addopts = ["-ra"]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "slow: long-running test",
+    "gpu: needs a CUDA device",
+]
+
 # PyPI only hosts CPU wheels for Windows; CUDA builds come from the PyTorch index.
 [[tool.uv.index]]
 name = "pytorch-cu132"
