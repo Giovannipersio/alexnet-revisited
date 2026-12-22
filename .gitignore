@@ -3,3 +3,6 @@ data/
 *.tmp
 __pycache__/
 .venv/
+CLAUDE.md
+.claude/
+docs/
