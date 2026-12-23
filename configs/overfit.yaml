@@ -1,0 +1,25 @@
+# Phase 2: memorize one fixed batch to validate data, labels, model and optimizer.
+name: overfit
+seed: 0
+output_dir: results/overfit
+data:
+  root: D:/imagenet-1k
+  classes_file: classes.py
+  train_file: data/train-00000-of-00294.parquet
+  # One paper-size batch, reused at every step, center crop only.
+  num_images: 128
+model:
+  num_classes: 1000
+  dropout: 0.5
+optimizer:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  # The paper states the decay for "weight w" only (section 5).
+  decay_biases: false
+train:
+  steps: 2000
+  eval_every: 25
+  # Pass: eval-mode loss at most target_loss with every image right.
+  target_loss: 0.01
+  target_top1: 1.0
