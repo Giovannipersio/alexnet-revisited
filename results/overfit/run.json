@@ -1,0 +1,77 @@
+{
+  "started_utc": "2026-12-23T22:37:03+00:00",
+  "finished_utc": "2026-12-23T22:45:26+00:00",
+  "config_file": "configs/overfit.yaml",
+  "config": {
+    "name": "overfit",
+    "seed": 0,
+    "output_dir": "results/overfit",
+    "data": {
+      "root": "D:/imagenet-1k",
+      "classes_file": "classes.py",
+      "train_file": "data/train-00000-of-00294.parquet",
+      "num_images": 128
+    },
+    "model": {
+      "num_classes": 1000,
+      "dropout": 0.5
+    },
+    "optimizer": {
+      "lr": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "decay_biases": false
+    },
+    "train": {
+      "steps": 2000,
+      "eval_every": 25,
+      "target_loss": 0.01,
+      "target_top1": 1.0
+    }
+  },
+  "git": {
+    "commit": "98b644bc9d53f4b7a65284122a9dc0034cb341e4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.2",
+    "cudnn": 92801,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "fp32_precision": {
+      "generic": "none",
+      "cuda_matmul": "none",
+      "cudnn": "none",
+      "cudnn_conv": "tf32"
+    },
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "deterministic_algorithms": false,
+    "amp": false
+  },
+  "data": {
+    "images": 128,
+    "distinct_labels": 121,
+    "label_entropy_nats": 4.776217291045873,
+    "channel_mean": [
+      119.97223854064941,
+      114.8580471277237,
+      103.26861333847046
+    ]
+  },
+  "peak_memory_mib": {
+    "allocated": 2418.71923828125,
+    "reserved": 3692.0
+  },
+  "results": {
+    "initial_eval_loss": 7.271996021270752,
+    "final_eval_loss": 6.854470484540798e-07,
+    "final_eval_top1": 1.0,
+    "first_step_meeting_criterion": 150,
+    "criterion_met_at_end": true,
+    "step_ms": 246.72727519003791,
+    "images_per_second": 518.7914465533247
+  }
+}

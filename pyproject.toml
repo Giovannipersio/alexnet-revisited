@@ -5,6 +5,8 @@ description = "AlexNet (Krizhevsky et al., 2012) replication on ImageNet in PyTo
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "pyarrow>=27.0.0",
+    "pyyaml>=6.0.5",
     "torch==2.16.0",
     "torchvision",
 ]
