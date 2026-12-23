@@ -1,0 +1,39 @@
+# Phase 3: the full baseline pipeline on a 100-class subset (every 10th class).
+name: subset100
+seed: 0
+epochs: 10
+output_dir: results/subset100
+checkpoint_dir: C:/datasets/checkpoints/subset100
+data:
+  root: C:/datasets/imagenet-256
+  # Keep labels 0, 10, ..., 990 of the sorted synset list.
+  class_stride: 10
+augment:
+  # Random 224x224 patches of the 256x256 images and their reflections (4.1).
+  random_crop: true
+  flip: true
+  # Std of the alphas that scale the color principal components (4.1).
+  pca_std: 0.1
+model:
+  num_classes: 100
+  dropout: 0.5
+optimizer:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  # The paper states the decay for "weight w" only (section 5).
+  decay_biases: false
+schedule:
+  # Divide the LR by 10 when the validation top-1 error stops improving (5).
+  factor: 0.1
+  # Provisional: the paper gives no patience or threshold. Set them before the
+  # first long run.
+  patience: 5
+  threshold: 0.001
+  threshold_mode: abs
+  # Three reductions at most: 0.01 to 1.0e-5.
+  min_lr: 1.0e-5
+loader:
+  batch_size: 128
+  workers: 8
+  prefetch_factor: 4

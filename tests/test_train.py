@@ -10,16 +10,19 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from config import OptimizerConfig, TrainConfig
+from config import OptimizerConfig, OverfitTrainConfig, TrainingConfig, load_config
 from overfit import label_entropy, summarize
+from records import write_csv, write_json
 from train import (
+    REPO_ROOT,
     MetricRow,
     build_optimizer,
+    build_scheduler,
     center_input,
+    check_same_config,
     evaluate,
     run_steps,
-    write_csv,
-    write_json,
+    validate,
 )
 
 
@@ -134,10 +137,49 @@ def test_summarize_reports_the_criterion_and_speed_after_warm_up() -> None:
         MetricRow(50, 0.01, 0.1, 0.005, 1.0, 7.0),
         MetricRow(75, 0.01, 0.1, 0.02, 1.0, 9.0),
     ]
-    config = TrainConfig(steps=75, eval_every=25, target_loss=0.01, target_top1=1.0)
+    config = OverfitTrainConfig(
+        steps=75, eval_every=25, target_loss=0.01, target_top1=1.0
+    )
     summary = summarize(rows, config, batch_size=128)
     assert summary["first_step_meeting_criterion"] == 50
     assert summary["criterion_met_at_end"] is False
     # Steps 26 to 75 took 4 s; the first 25 are warm-up.
     assert summary["step_ms"] == pytest.approx(80.0)
     assert summary["images_per_second"] == pytest.approx(1600.0)
+
+
+def test_build_scheduler_reduces_the_lr_at_most_three_times() -> None:
+    config = load_config(REPO_ROOT / "configs" / "subset100.yaml", TrainingConfig)
+    optimizer = torch.optim.SGD(nn.Linear(2, 2).parameters(), lr=config.optimizer.lr)
+    scheduler = build_scheduler(optimizer, config.schedule)
+    lrs = [config.optimizer.lr]
+    for _ in range(200):
+        scheduler.step(0.5)  # the error never improves
+        lrs.append(optimizer.param_groups[0]["lr"])
+    reductions = sum(after < before for before, after in itertools.pairwise(lrs))
+    assert reductions == 3
+    assert lrs[-1] == pytest.approx(1e-5)
+
+
+def test_validate_counts_top1_and_top5_hits() -> None:
+    # Flattening (N, 3, 1, 2) inputs turns the six pixel values into logits.
+    logits = torch.tensor(
+        [[5.0, 4, 3, 2, 1, 0], [5.0, 4, 3, 2, 1, 0], [5.0, 4, 3, 2, 1, 0]]
+    )
+    labels = torch.tensor([0, 4, 5])
+    pixels = logits.to(torch.uint8).view(3, 3, 1, 2)
+    batches = [
+        (pixels[:2], torch.zeros(2, 3), labels[:2]),
+        (pixels[2:], torch.zeros(1, 3), labels[2:]),
+    ]
+    scores = validate(nn.Flatten(), batches, torch.zeros(3), torch.device("cpu"))
+    assert scores.count == 3
+    assert scores.top1_error == pytest.approx(2 / 3)
+    assert scores.top5_error == pytest.approx(1 / 3)
+    assert scores.loss == pytest.approx(F.cross_entropy(logits, labels).item())
+
+
+def test_check_same_config_names_the_changed_keys() -> None:
+    check_same_config({"seed": 0, "epochs": 10}, {"seed": 0, "epochs": 10})
+    with pytest.raises(ValueError, match="epochs"):
+        check_same_config({"seed": 0, "epochs": 10}, {"seed": 0, "epochs": 20})

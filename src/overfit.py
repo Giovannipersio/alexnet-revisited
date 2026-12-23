@@ -12,27 +12,26 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from config import Config, TrainConfig, load_config
+from config import OverfitConfig, OverfitTrainConfig, load_config
 from model import AlexNet
 from prepare import channel_mean, read_class_names, read_samples
+from records import environment, git_state, write_csv, write_json
 from train import (
     MetricRow,
     build_optimizer,
     center_input,
-    environment,
     evaluate,
-    git_state,
     run_steps,
     seed_everything,
-    write_csv,
-    write_json,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger(__name__)
 
 
-def load_batch(config: Config) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def load_batch(
+    config: OverfitConfig,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Read the fixed batch: uint8 images, labels and their channel mean."""
     data = config.data
     names = read_class_names(data.root / data.classes_file)
@@ -60,7 +59,7 @@ def train_and_log(
     optimizer: torch.optim.Optimizer,
     inputs: torch.Tensor,
     labels: torch.Tensor,
-    config: TrainConfig,
+    config: OverfitTrainConfig,
     metrics_file: Path,
 ) -> list[MetricRow]:
     """Train on the same batch every step, rewriting the CSV at each evaluation."""
@@ -84,7 +83,7 @@ def train_and_log(
 
 
 def summarize(
-    rows: list[MetricRow], config: TrainConfig, *, batch_size: int
+    rows: list[MetricRow], config: OverfitTrainConfig, *, batch_size: int
 ) -> dict[str, object]:
     """Report the overfit criterion and the training speed after warm-up."""
     met = [
@@ -113,7 +112,7 @@ def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
-    config = load_config(args.config)
+    config = load_config(args.config, OverfitConfig)
     if not torch.cuda.is_available():
         raise RuntimeError("the overfit run needs CUDA, which is not available")
     device = torch.device("cuda")

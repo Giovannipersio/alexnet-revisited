@@ -9,14 +9,6 @@ import yaml
 
 
 @dataclass(frozen=True, slots=True)
-class DataConfig:
-    root: Path
-    classes_file: str
-    train_file: str
-    num_images: int
-
-
-@dataclass(frozen=True, slots=True)
 class ModelConfig:
     num_classes: int
     dropout: float
@@ -31,7 +23,15 @@ class OptimizerConfig:
 
 
 @dataclass(frozen=True, slots=True)
-class TrainConfig:
+class OverfitDataConfig:
+    root: Path
+    classes_file: str
+    train_file: str
+    num_images: int
+
+
+@dataclass(frozen=True, slots=True)
+class OverfitTrainConfig:
     steps: int
     eval_every: int
     target_loss: float
@@ -39,14 +39,62 @@ class TrainConfig:
 
 
 @dataclass(frozen=True, slots=True)
-class Config:
+class OverfitConfig:
+    """Phase 2: memorize one fixed batch."""
+
     name: str
     seed: int
     output_dir: Path
-    data: DataConfig
+    data: OverfitDataConfig
     model: ModelConfig
     optimizer: OptimizerConfig
-    train: TrainConfig
+    train: OverfitTrainConfig
+
+
+@dataclass(frozen=True, slots=True)
+class DatasetConfig:
+    root: Path
+    class_stride: int
+
+
+@dataclass(frozen=True, slots=True)
+class AugmentConfig:
+    random_crop: bool
+    flip: bool
+    pca_std: float
+
+
+@dataclass(frozen=True, slots=True)
+class ScheduleConfig:
+    factor: float
+    patience: int
+    threshold: float
+    threshold_mode: str
+    min_lr: float
+
+
+@dataclass(frozen=True, slots=True)
+class LoaderConfig:
+    batch_size: int
+    workers: int
+    prefetch_factor: int
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingConfig:
+    """Epoch training on the prepared dataset (phases 3 to 7)."""
+
+    name: str
+    seed: int
+    epochs: int
+    output_dir: Path
+    checkpoint_dir: Path
+    data: DatasetConfig
+    augment: AugmentConfig
+    model: ModelConfig
+    optimizer: OptimizerConfig
+    schedule: ScheduleConfig
+    loader: LoaderConfig
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -62,11 +110,11 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def load_config(path: Path) -> Config:
+def load_config[T](path: Path, schema: type[T]) -> T:
     """Read a YAML config; missing or unknown keys raise, as do mistyped values."""
     with path.open(encoding="utf-8") as stream:
         values = yaml.load(stream, Loader=_UniqueKeyLoader)
-    return _build(Config, values, path.name)
+    return _build(schema, values, path.name)
 
 
 def _build[T](cls: type[T], values: object, where: str) -> T:

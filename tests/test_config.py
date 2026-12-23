@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from config import Config, load_config
+from config import OverfitConfig, TrainingConfig, load_config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VALID = """name: test
@@ -31,10 +31,10 @@ train:
 """
 
 
-def _load(tmp_path: Path, text: str) -> Config:
+def _load(tmp_path: Path, text: str) -> OverfitConfig:
     path = tmp_path / "config.yaml"
     path.write_text(text, encoding="utf-8")
-    return load_config(path)
+    return load_config(path, OverfitConfig)
 
 
 def test_load_config_builds_typed_values(tmp_path: Path) -> None:
@@ -77,9 +77,24 @@ def test_load_config_rejects(
 
 
 def test_overfit_config_keeps_the_baseline() -> None:
-    config = load_config(REPO_ROOT / "configs" / "overfit.yaml")
+    config = load_config(REPO_ROOT / "configs" / "overfit.yaml", OverfitConfig)
     assert config.data.num_images == 128
     assert config.model.dropout == pytest.approx(0.5)
     assert config.optimizer.lr == pytest.approx(0.01)
     assert config.optimizer.momentum == pytest.approx(0.9)
     assert config.optimizer.weight_decay == pytest.approx(5e-4)
+
+
+def test_subset100_config_keeps_the_baseline() -> None:
+    config = load_config(REPO_ROOT / "configs" / "subset100.yaml", TrainingConfig)
+    assert config.data.class_stride == 10
+    assert config.model.num_classes == 100
+    assert config.model.dropout == pytest.approx(0.5)
+    assert config.loader.batch_size == 128
+    assert config.optimizer.lr == pytest.approx(0.01)
+    assert config.optimizer.momentum == pytest.approx(0.9)
+    assert config.optimizer.weight_decay == pytest.approx(5e-4)
+    assert config.augment.random_crop
+    assert config.augment.flip
+    assert config.augment.pca_std == pytest.approx(0.1)
+    assert config.schedule.factor == pytest.approx(0.1)
