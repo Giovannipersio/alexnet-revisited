@@ -1,0 +1,40 @@
+{
+  "config_file": "configs/subset100.yaml",
+  "batch_size": 128,
+  "warmup": 10,
+  "batches": 60,
+  "loader_images_per_second": {
+    "4": 1928.046073664268,
+    "8": 3355.7807977816306,
+    "12": 1692.140169762365
+  },
+  "gpu_images_per_second": {
+    "tf32": 500.4462442668274,
+    "ieee": 341.18224873593084
+  },
+  "end_to_end_images_per_second": {
+    "8": 492.2598610580599
+  },
+  "git": {
+    "commit": "031ebca467ba63fbe5dfac6e76ef980b19ffe703",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.2",
+    "cudnn": 92801,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "fp32_precision": {
+      "generic": "none",
+      "cuda_matmul": "none",
+      "cudnn": "none",
+      "cudnn_conv": "tf32"
+    },
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "deterministic_algorithms": false,
+    "amp": false
+  }
+}

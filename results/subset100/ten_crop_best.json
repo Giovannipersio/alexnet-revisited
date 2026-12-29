@@ -1,0 +1,43 @@
+{
+  "checkpoint": "best",
+  "epoch": 10,
+  "ten_crop": {
+    "loss": 1.892208867263794,
+    "top1_error": 0.4676,
+    "top5_error": 0.2026,
+    "count": 5000
+  },
+  "center_crop": {
+    "epoch": 10,
+    "lr": 0.01,
+    "train_loss": 1.9670070503856039,
+    "train_top1_error": 0.503894542957043,
+    "val_loss": 1.9694489227294922,
+    "val_top1_error": 0.49319999999999997,
+    "val_top5_error": 0.22619999999999996,
+    "train_images_per_second": 485.18021486835005,
+    "epoch_seconds": 267.79481719993055
+  },
+  "git": {
+    "commit": "031ebca467ba63fbe5dfac6e76ef980b19ffe703",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.2",
+    "cudnn": 92801,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "fp32_precision": {
+      "generic": "none",
+      "cuda_matmul": "none",
+      "cudnn": "none",
+      "cudnn_conv": "tf32"
+    },
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "deterministic_algorithms": false,
+    "amp": false
+  }
+}

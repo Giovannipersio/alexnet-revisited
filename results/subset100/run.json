@@ -1,0 +1,91 @@
+{
+  "config": {
+    "name": "subset100",
+    "seed": 0,
+    "epochs": 10,
+    "output_dir": "results/subset100",
+    "checkpoint_dir": "C:/datasets/checkpoints/subset100",
+    "data": {
+      "root": "C:/datasets/imagenet-256",
+      "class_stride": 10
+    },
+    "augment": {
+      "random_crop": true,
+      "flip": true,
+      "pca_std": 0.1
+    },
+    "model": {
+      "num_classes": 100,
+      "dropout": 0.5
+    },
+    "optimizer": {
+      "lr": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "decay_biases": false
+    },
+    "schedule": {
+      "factor": 0.1,
+      "patience": 5,
+      "threshold": 0.001,
+      "threshold_mode": "abs",
+      "min_lr": 1e-05
+    },
+    "loader": {
+      "batch_size": 128,
+      "workers": 8,
+      "prefetch_factor": 4
+    }
+  },
+  "segments": [
+    {
+      "started_utc": "2026-12-24T00:01:25+00:00",
+      "start_epoch": 1,
+      "git": {
+        "commit": "031ebca467ba63fbe5dfac6e76ef980b19ffe703",
+        "dirty": false
+      }
+    },
+    {
+      "started_utc": "2026-12-29T22:50:46+00:00",
+      "start_epoch": 6,
+      "git": {
+        "commit": "031ebca467ba63fbe5dfac6e76ef980b19ffe703",
+        "dirty": false
+      }
+    }
+  ],
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.2",
+    "cudnn": 92801,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "fp32_precision": {
+      "generic": "none",
+      "cuda_matmul": "none",
+      "cudnn": "none",
+      "cudnn_conv": "tf32"
+    },
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "deterministic_algorithms": false,
+    "amp": false
+  },
+  "epochs_done": 10,
+  "lr_reductions": 0,
+  "best_epoch": 10,
+  "best": {
+    "epoch": 10,
+    "lr": 0.01,
+    "train_loss": 1.9670070503856039,
+    "train_top1_error": 0.503894542957043,
+    "val_loss": 1.9694489227294922,
+    "val_top1_error": 0.49319999999999997,
+    "val_top5_error": 0.22619999999999996,
+    "train_images_per_second": 485.18021486835005,
+    "epoch_seconds": 267.79481719993055
+  },
+  "peak_memory_mib": 2394.2314453125
+}
